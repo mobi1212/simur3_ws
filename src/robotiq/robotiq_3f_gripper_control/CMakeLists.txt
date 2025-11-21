@@ -1,22 +1,19 @@
 # http://ros.org/doc/groovy/api/catkin/html/user_guide/supposed.html
-cmake_minimum_required(VERSION 3.0.2)
+cmake_minimum_required(VERSION 2.8.3)
 project(robotiq_3f_gripper_control)
 find_package(catkin REQUIRED COMPONENTS
   controller_manager
   diagnostic_updater
   dynamic_reconfigure
   hardware_interface
+  robotiq_3f_gripper_articulated_msgs
   robotiq_ethercat
   roscpp
   rospy
   socketcan_interface
   std_srvs
-  robotiq_3f_gripper_articulated_msgs
 )
-find_package(Boost REQUIRED
-  COMPONENTS
-  filesystem thread
-)
+
 find_package(PkgConfig)
 
 catkin_python_setup()
@@ -32,12 +29,12 @@ catkin_package(
         diagnostic_updater
         dynamic_reconfigure
         hardware_interface
+        robotiq_3f_gripper_articulated_msgs
         robotiq_ethercat
         roscpp
         rospy
         socketcan_interface
         std_srvs
-        robotiq_3f_gripper_articulated_msgs
 )
 
 include_directories(
@@ -71,20 +68,19 @@ target_link_libraries(robotiq_3f_gripper_ethercat_node
 )
 
 add_executable(robotiq_3f_gripper_can_node
-  src/${PROJECT_NAME}/robotiq_3f_gripper_can_client.cpp
   src/robotiq_3f_gripper_can_node.cpp
+  src/${PROJECT_NAME}/robotiq_3f_gripper_can_client.cpp
 )
 
 target_link_libraries(robotiq_3f_gripper_can_node
   ${PROJECT_NAME}
-  ${Boost_LIBRARIES}
   ${catkin_LIBRARIES}
 )
 
 install(PROGRAMS nodes/Robotiq3FGripperSimpleController.py nodes/Robotiq3FGripperStatusListener.py
         nodes/Robotiq3FGripperTcpNode.py DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 
-install(TARGETS ${PROJECT_NAME} robotiq_3f_gripper_can_node robotiq_3f_gripper_ethercat_node
+install(TARGETS robotiq_3f_gripper_can_node ${PROJECT_NAME} robotiq_3f_gripper_ethercat_node
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

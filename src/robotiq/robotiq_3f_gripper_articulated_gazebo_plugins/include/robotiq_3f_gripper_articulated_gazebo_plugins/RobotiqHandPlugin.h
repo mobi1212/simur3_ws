@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- */
+*/
 
 #ifndef GAZEBO_ROBOTIQ_HAND_PLUGIN_HH
 #define GAZEBO_ROBOTIQ_HAND_PLUGIN_HH
@@ -55,283 +55,236 @@
 ///                   This parameter is optional.
 class RobotiqHandPlugin : public gazebo::ModelPlugin
 {
-    friend class gazebo::common::PID;
-    /// \brief Hand states.
-    enum State
-    {
-        Disabled = 0,
-        Emergency,
-        ICS,
-        ICF,
-        ChangeModeInProgress,
-        Simplified
-    };
 
-    /// \brief Different grasping modes.
-    enum GraspingMode
-    {
-        Basic = 0,
-        Pinch,
-        Wide,
-        Scissor
-    };
 
-    /// \brief Constructor.
-public:
-    RobotiqHandPlugin();
+  
+  friend class gazebo::common::PID;
+  /// \brief Hand states.
+  enum State
+  {
+    Disabled = 0,
+    Emergency,
+    ICS,
+    ICF,
+    ChangeModeInProgress,
+    Simplified
+  };
 
-    /// \brief Destructor.
-public:
-    virtual ~RobotiqHandPlugin();
+  /// \brief Different grasping modes.
+  enum GraspingMode
+  {
+    Basic = 0,
+    Pinch,
+    Wide,
+    Scissor
+  };
 
-    // Documentation inherited.
-public:
-    void Load(gazebo::physics::ModelPtr _parent, sdf::ElementPtr _sdf);
+  /// \brief Constructor.
+  public: RobotiqHandPlugin();
 
-    /// \brief ROS callback queue thread.
-private:
-    void RosQueueThread();
+  /// \brief Destructor.
+  public: virtual ~RobotiqHandPlugin();
 
-    /// \brief ROS topic callback to update Robotiq Hand Control Commands.
-    /// \param[in] _msg Incoming ROS message with the next hand command.
-private:
-    void SetHandleCommand(const robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput::ConstPtr& _msg);
+  // Documentation inherited.
+  public: void Load(gazebo::physics::ModelPtr _parent, sdf::ElementPtr _sdf);
 
-    /// \brief Update PID Joint controllers.
-    /// \param[in] _dt time step size since last update.
-private:
-    void UpdatePIDControl(double _dt);
+  /// \brief ROS callback queue thread.
+  private: void RosQueueThread();
 
-    /// \brief Publish Robotiq Hand state.
-private:
-    void GetAndPublishHandleState();
+  /// \brief ROS topic callback to update Robotiq Hand Control Commands.
+  /// \param[in] _msg Incoming ROS message with the next hand command.
+  private: void SetHandleCommand(
+    const robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput::ConstPtr &_msg);
 
-    /// \brief Publish Robotiq Joint state.
-private:
-    void GetAndPublishJointState(const gazebo::common::Time& _curTime);
+  /// \brief Update PID Joint controllers.
+  /// \param[in] _dt time step size since last update.
+  private: void UpdatePIDControl(double _dt);
 
-    /// \brief Update the controller.
-private:
-    void UpdateStates();
+  /// \brief Publish Robotiq Hand state.
+  private: void GetAndPublishHandleState();
 
-    /// \brief Grab pointers to all the joints.
-    /// \return true on success, false otherwise.
-private:
-    bool FindJoints();
+  /// \brief Publish Robotiq Joint state.
+  private: void GetAndPublishJointState(const gazebo::common::Time &_curTime);
 
-    /// \brief Fully open the hand at half of the maximum speed.
-private:
-    void ReleaseHand();
+  /// \brief Update the controller.
+  private: void UpdateStates();
 
-    /// \brief Stop the fingers.
-private:
-    void StopHand();
+  /// \brief Grab pointers to all the joints.
+  /// \return true on success, false otherwise.
+  private: bool FindJoints();
 
-    /// \brief Checks if the hand is fully open.
-    /// return True when all the fingers are fully open or false otherwise.
-private:
-    bool IsHandFullyOpen();
+  /// \brief Fully open the hand at half of the maximum speed.
+  private: void ReleaseHand();
 
-    /// \brief Internal helper to get the object detection value.
-    /// \param[in] _joint Finger joint.
-    /// \param[in] _index Index of the position PID for this joint.
-    /// \param[in] _rPR Current position request.
-    /// \param[in] _prevrPR Previous position request.
-    /// \return The information on possible object contact:
-    /// 0 Finger is in motion (only meaningful if gGTO = 1).
-    /// 1 Finger has stopped due to a contact while opening.
-    /// 2 Finger has stopped due to a contact while closing.
-    /// 3 Finger is at the requested position.
-private:
-    uint8_t GetObjectDetection(const gazebo::physics::JointPtr& _joint, int _index, uint8_t _rPR, uint8_t _prevrPR);
+  /// \brief Stop the fingers.
+  private: void StopHand();
 
-    /// \brief Internal helper to get the actual position of the finger.
-    /// \param[in] _joint Finger joint.
-    /// \return The actual position of the finger. 0 is the minimum position
-    /// (fully open) and 255 is the maximum position (fully closed).
-private:
-    uint8_t GetCurrentPosition(const gazebo::physics::JointPtr& _joint);
+  /// \brief Checks if the hand is fully open.
+  /// return True when all the fingers are fully open or false otherwise.
+  private: bool IsHandFullyOpen();
 
-    /// \brief Internal helper to reduce code duplication. If the joint name is
-    /// found, a pointer to the joint is added to a vector of joint pointers.
-    /// \param[in] _jointName Joint name.
-    /// \param[out] _joints Vector of joint pointers.
-    /// \return True when the joint was found or false otherwise.
-private:
-    bool GetAndPushBackJoint(const std::string& _jointName, gazebo::physics::Joint_V& _joints);
+  /// \brief Internal helper to get the object detection value.
+  /// \param[in] _joint Finger joint.
+  /// \param[in] _index Index of the position PID for this joint.
+  /// \param[in] _rPR Current position request.
+  /// \param[in] _prevrPR Previous position request.
+  /// \return The information on possible object contact:
+  /// 0 Finger is in motion (only meaningful if gGTO = 1).
+  /// 1 Finger has stopped due to a contact while opening.
+  /// 2 Finger has stopped due to a contact while closing.
+  /// 3 Finger is at the requested position.
+  private: uint8_t GetObjectDetection(const gazebo::physics::JointPtr &_joint,
+                                    int _index, uint8_t _rPR, uint8_t _prevrPR);
 
-    /// \brief Verify that one command field is within the correct range.
-    /// \param[in] _label Label of the field. E.g.: rACT, rMOD.
-    /// \param[in] _min Minimum value.
-    /// \param[in] _max Maximum value.
-    /// \param[in] _v Value to be verified.
-    /// \return True when the value is within the limits or false otherwise.
-private:
-    bool VerifyField(const std::string& _label, int _min, int _max, int _v);
+  /// \brief Internal helper to get the actual position of the finger.
+  /// \param[in] _joint Finger joint.
+  /// \return The actual position of the finger. 0 is the minimum position
+  /// (fully open) and 255 is the maximum position (fully closed).
+  private: uint8_t GetCurrentPosition(const gazebo::physics::JointPtr &_joint);
 
-    /// \brief Verify that all the command fields are within the correct range.
-    /// \param[in] _command Robot output message.
-    /// \return True if all the fields are withing the correct range or false
-    /// otherwise.
-private:
-    bool VerifyCommand(const robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput::ConstPtr& _command);
+  /// \brief Internal helper to reduce code duplication. If the joint name is
+  /// found, a pointer to the joint is added to a vector of joint pointers.
+  /// \param[in] _jointName Joint name.
+  /// \param[out] _joints Vector of joint pointers.
+  /// \return True when the joint was found or false otherwise.
+  private: bool GetAndPushBackJoint(const std::string& _jointName,
+                                    gazebo::physics::Joint_V& _joints);
 
-    /// \brief Number of joints in the hand.
-    /// The three fingers can do abduction/adduction.
-    /// Fingers 1 and 2 can do circumduction in one axis.
-private:
-    static const int NumJoints = 5;
+  /// \brief Verify that one command field is within the correct range.
+  /// \param[in] _label Label of the field. E.g.: rACT, rMOD.
+  /// \param[in] _min Minimum value.
+  /// \param[in] _max Maximum value.
+  /// \param[in] _v Value to be verified.
+  /// \return True when the value is within the limits or false otherwise.
+  private: bool VerifyField(const std::string &_label, int _min,
+                            int _max, int _v);
 
-    /// \brief Velocity tolerance. Below this value we assume that the joint is
-    /// stopped (rad/s).
-private:
-    static constexpr double VelTolerance = 0.002;
+  /// \brief Verify that all the command fields are within the correct range.
+  /// \param[in] _command Robot output message.
+  /// \return True if all the fields are withing the correct range or false
+  /// otherwise.
+  private: bool VerifyCommand(
+    const robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput::ConstPtr &_command);
 
-    /// \brief Position tolerance. If the difference between target position and
-    /// current position is within this value we'll conclude that the joint
-    /// reached its target (rad).
-private:
-    static constexpr double PoseTolerance = 0.002;
+  /// \brief Number of joints in the hand.
+  /// The three fingers can do abduction/adduction.
+  /// Fingers 1 and 2 can do circumduction in one axis.
+  private: static const int NumJoints = 5;
 
-    /// \brief Min. joint speed (rad/s). Finger is 125mm and tip speed is 22mm/s.
-private:
-    static constexpr double MinVelocity = 0.176;
+  /// \brief Velocity tolerance. Below this value we assume that the joint is
+  /// stopped (rad/s).
+  private: static constexpr double VelTolerance = 0.002;
 
-    /// \brief Max. joint speed (rad/s). Finger is 125mm and tip speed is 110mm/s.
-private:
-    static constexpr double MaxVelocity = 0.88;
+  /// \brief Position tolerance. If the difference between target position and
+  /// current position is within this value we'll conclude that the joint
+  /// reached its target (rad).
+  private: static constexpr double PoseTolerance = 0.002;
 
-    /// \brief Default topic name for sending control updates to the left hand.
-private:
-    static const std::string DefaultLeftTopicCommand;
+  /// \brief Min. joint speed (rad/s). Finger is 125mm and tip speed is 22mm/s.
+  private: static constexpr double MinVelocity = 0.176;
 
-    /// \brief Default topic name for receiving state updates from the left hand.
-private:
-    static const std::string DefaultLeftTopicState;
+  /// \brief Max. joint speed (rad/s). Finger is 125mm and tip speed is 110mm/s.
+  private: static constexpr double MaxVelocity = 0.88;
 
-    /// \brief Default topic name for sending control updates to the right hand.
-private:
-    static const std::string DefaultRightTopicCommand;
+  /// \brief Default topic name for sending control updates to the left hand.
+  private: static const std::string DefaultLeftTopicCommand;
 
-    /// \brief Default topic name for receiving state updates from the right hand.
-private:
-    static const std::string DefaultRightTopicState;
+  /// \brief Default topic name for receiving state updates from the left hand.
+  private: static const std::string DefaultLeftTopicState;
 
-    /// \brief ROS NodeHandle.
-private:
-    boost::scoped_ptr<ros::NodeHandle> rosNode;
+  /// \brief Default topic name for sending control updates to the right hand.
+  private: static const std::string DefaultRightTopicCommand;
 
-    /// \brief ROS callback queue.
-private:
-    ros::CallbackQueue rosQueue;
+  /// \brief Default topic name for receiving state updates from the right hand.
+  private: static const std::string DefaultRightTopicState;
 
-    /// \brief ROS callback queue thread.
-private:
-    boost::thread callbackQueueThread;
+  /// \brief ROS NodeHandle.
+  private: boost::scoped_ptr<ros::NodeHandle> rosNode;
 
-    // ROS publish multi queue, prevents publish() blocking
-private:
-    PubMultiQueue pmq;
+  /// \brief ROS callback queue.
+  private: ros::CallbackQueue rosQueue;
 
-    /// \brief ROS control interface
-private:
-    ros::Subscriber subHandleCommand;
+  /// \brief ROS callback queue thread.
+  private: boost::thread callbackQueueThread;
 
-    /// \brief HandleControl message. Originally published by user but some of the
-    /// fields might be internally modified. E.g.: When releasing the hand for
-    // changing the grasping mode.
-private:
-    robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput handleCommand;
+  // ROS publish multi queue, prevents publish() blocking
+  private: PubMultiQueue pmq;
 
-    /// \brief HandleControl message. Last command received before changing the
-    /// grasping mode.
-private:
-    robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput lastHandleCommand;
+  /// \brief ROS control interface
+  private: ros::Subscriber subHandleCommand;
 
-    /// \brief Previous command received. We know if the hand is opening or
-    /// closing by comparing the current command and the previous one.
-private:
-    robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput prevCommand;
+  /// \brief HandleControl message. Originally published by user but some of the
+  /// fields might be internally modified. E.g.: When releasing the hand for
+  // changing the grasping mode.
+  private: robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput handleCommand;
 
-    /// \brief Original HandleControl message (published by user and unmodified).
-private:
-    robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput userHandleCommand;
+  /// \brief HandleControl message. Last command received before changing the
+  /// grasping mode.
+  private: robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput lastHandleCommand;
 
-    /// \brief gazebo world update connection.
-private:
-    gazebo::event::ConnectionPtr updateConnection;
+  /// \brief Previous command received. We know if the hand is opening or
+  /// closing by comparing the current command and the previous one.
+  private: robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput prevCommand;
 
-    /// \brief keep track of controller update sim-time.
-private:
-    gazebo::common::Time lastControllerUpdateTime;
+  /// \brief Original HandleControl message (published by user and unmodified).
+  private: robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotOutput userHandleCommand;
 
-    /// \brief Robotiq Hand State.
-private:
-    robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotInput handleState;
+  /// \brief gazebo world update connection.
+  private: gazebo::event::ConnectionPtr updateConnection;
 
-    /// \brief Controller update mutex.
-private:
-    boost::mutex controlMutex;
+  /// \brief keep track of controller update sim-time.
+  private: gazebo::common::Time lastControllerUpdateTime;
 
-    /// \brief Grasping mode.
-private:
-    GraspingMode graspingMode;
+  /// \brief Robotiq Hand State.
+  private: robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotInput handleState;
 
-    /// \brief Hand state.
-private:
-    State handState;
+  /// \brief Controller update mutex.
+  private: boost::mutex controlMutex;
 
-    /// \brief ROS publisher for Robotiq Hand state.
-private:
-    ros::Publisher pubHandleState;
+  /// \brief Grasping mode.
+  private: GraspingMode graspingMode;
 
-    /// \brief ROS publisher queue for Robotiq Hand state.
-private:
-    PubQueue<robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotInput>::Ptr pubHandleStateQueue;
+  /// \brief Hand state.
+  private: State handState;
 
-    /// \brief Joint state publisher (rviz visualization).
-private:
-    ros::Publisher pubJointStates;
+  /// \brief ROS publisher for Robotiq Hand state.
+  private: ros::Publisher pubHandleState;
 
-    /// \brief ROS publisher queue for joint states.
-private:
-    PubQueue<sensor_msgs::JointState>::Ptr pubJointStatesQueue;
+  /// \brief ROS publisher queue for Robotiq Hand state.
+  private: PubQueue<robotiq_3f_gripper_articulated_msgs::Robotiq3FGripperRobotInput>::Ptr pubHandleStateQueue;
 
-    /// \brief ROS joint state message.
-private:
-    sensor_msgs::JointState jointStates;
+  /// \brief Joint state publisher (rviz visualization).
+  private: ros::Publisher pubJointStates;
 
-    /// \brief World pointer.
-private:
-    gazebo::physics::WorldPtr world;
+  /// \brief ROS publisher queue for joint states.
+  private: PubQueue<sensor_msgs::JointState>::Ptr pubJointStatesQueue;
 
-    /// \brief Parent model of the hand.
-private:
-    gazebo::physics::ModelPtr model;
+  /// \brief ROS joint state message.
+  private: sensor_msgs::JointState jointStates;
 
-    /// \brief Pointer to the SDF of this plugin.
-private:
-    sdf::ElementPtr sdf;
+  /// \brief World pointer.
+  private: gazebo::physics::WorldPtr world;
 
-    /// \brief Used to select between 'left' or 'right' hand.
-private:
-    std::string side;
+  /// \brief Parent model of the hand.
+  private: gazebo::physics::ModelPtr model;
 
-    /// \brief Vector containing all the joint names.
-private:
-    std::vector<std::string> jointNames;
+  /// \brief Pointer to the SDF of this plugin.
+  private: sdf::ElementPtr sdf;
 
-    /// \brief Vector containing all the actuated finger joints.
-private:
-    gazebo::physics::Joint_V fingerJoints;
+  /// \brief Used to select between 'left' or 'right' hand.
+  private: std::string side;
 
-    /// \brief Vector containing all the joints.
-private:
-    gazebo::physics::Joint_V joints;
+  /// \brief Vector containing all the joint names.
+  private: std::vector<std::string> jointNames;
 
-    /// \brief PIDs used to control the finger positions.
-private:
-    gazebo::common::PID posePID[NumJoints];
+  /// \brief Vector containing all the actuated finger joints.
+  private: gazebo::physics::Joint_V fingerJoints;
+
+  /// \brief Vector containing all the joints.
+  private: gazebo::physics::Joint_V joints;
+
+  /// \brief PIDs used to control the finger positions.
+  private: gazebo::common::PID posePID[NumJoints];
 };
 
 #endif  // GAZEBO_ROBOTIQ_HAND_PLUGIN_HH

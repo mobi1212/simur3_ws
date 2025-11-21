@@ -1,13 +1,14 @@
-cmake_minimum_required(VERSION 3.0.2)
+cmake_minimum_required(VERSION 2.8.3)
 project(robotiq_3f_gripper_joint_state_publisher)
 
 ## Find catkin macros and libraries
-find_package(catkin REQUIRED
+find_package(catkin REQUIRED COMPONENTS
+  message_generation
+  robotiq_3f_gripper_control
   roscpp
   roslib
   sensor_msgs
-  robotiq_3f_gripper_control
-  )
+ )
 
 ###################################
 ## catkin specific configuration ##
@@ -18,7 +19,7 @@ find_package(catkin REQUIRED
 ## CATKIN_DEPENDS: catkin_packages dependent projects also need
 ## DEPENDS: system dependencies of this project that dependent projects also need
 catkin_package(
- CATKIN_DEPENDS roscpp roslib sensor_msgs robotiq_3f_gripper_control
+ CATKIN_DEPENDS message_runtime robotiq_3f_gripper_control roscpp roslib sensor_msgs
 )
 
 ###########
@@ -34,8 +35,7 @@ include_directories(
 add_executable(robotiq_3f_gripper_joint_states src/robotiq_3f_gripper_joint_states.cpp)
 
 ## Add cmake target dependencies of the executable/library
-add_dependencies(robotiq_3f_gripper_joint_states
-  ${${PROJECT_NAME}_EXPORTED_TARGETS} ${catkin_EXPORTED_TARGETS})
+add_dependencies(robotiq_3f_gripper_joint_states robotiq_3f_gripper_control_generate_messages_cpp)
 
 ## Specify libraries to link a library or executable target against
 target_link_libraries(robotiq_3f_gripper_joint_states
@@ -47,3 +47,4 @@ install(TARGETS robotiq_3f_gripper_joint_states
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
+

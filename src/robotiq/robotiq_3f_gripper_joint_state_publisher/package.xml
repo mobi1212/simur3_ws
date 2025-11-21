@@ -13,5 +13,10 @@
   <depend>roslib</depend>
   <depend>sensor_msgs</depend>
   <depend>robotiq_3f_gripper_control</depend>
+
+  <build_depend>message_generation</build_depend>
+  
   <exec_depend>message_runtime</exec_depend>
+
+
 </package>
