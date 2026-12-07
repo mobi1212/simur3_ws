@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur3_with_gripper">
+
+  <xacro:include filename="$(find ur_description)/urdf/inc/ur3_macro.xacro"/>
+  
+  <xacro:ur3_robot prefix=""
+    joint_limits_parameters_file="$(find ur_description)/config/ur3/joint_limits.yaml"
+    kinematics_parameters_file="$(find ur_description)/config/ur3/default_kinematics.yaml"
+    physical_parameters_file="$(find ur_description)/config/ur3/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur3/visual_parameters.yaml"
+    transmission_hw_interface="hardware_interface/PositionJointInterface"
+    safety_limits="false"
+    safety_pos_margin="0.15"
+    safety_k_position="20"/>
+
+  <xacro:include filename="$(find robotiq_2f_85_gripper_visualization)/urdf/robotiq_arg2f_85_model_macro.xacro" />
+
+  <xacro:robotiq_arg2f_85 prefix="" />
+
+  <joint name="tool0_to_gripper" type="fixed">
+	  <parent link="tool0"/>
+	  <child link="robotiq_arg2f_base_link"/>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+	
+  <link name="world" />
+
+  <joint name="world_to_base" type="fixed">
+    <parent link="world" />
+    <child link="base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+
+  <gazebo>
+    <plugin name="ros_control" filename="libgazebo_ros_control.so">
+      </plugin>
+  </gazebo>
+  
+  <xacro:include filename="$(find my_ur3_sim)/urdf/sim_camera.xacro" />
+  
+  <xacro:sim_camera prefix="" parent="tool0" />
+
+</robot>
